@@ -1,0 +1,1 @@
+{"name":"minggu-14-self-review","version":"1.0.0","scripts":{"test":"node --test orderService.test.js"}}
