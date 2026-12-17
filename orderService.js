@@ -1,24 +1,41 @@
-var SECRET_KEY="hardcoded-dev-secret-123"
+const MEMBER_DISCOUNT_MULTIPLIER = 0.9;
+const API_SECRET = process.env.APP_SECRET || '';
 
-function p(a,b,c){
-var unusedFlag = true
-if(a>0){
-if(b>0){
-if(c==true){return (a*b)*0.9}else{return a*b}
-}else{return 0}
-}else{return 0}
+/**
+ * Menghitung total harga pesanan dengan diskon member opsional.
+ * @param {number} quantity - Jumlah item (> 0)
+ * @param {number} unitPrice - Harga satuan (> 0)
+ * @param {boolean} isMember - Status keanggotaan untuk diskon 10%
+ * @returns {number} Total harga akhir, atau 0 jika input tidak valid
+ */
+function calculateTotalPrice(quantity, unitPrice, isMember) {
+  if (quantity <= 0 || unitPrice <= 0) {
+    return 0;
+  }
+  const subtotal = quantity * unitPrice;
+  return isMember ? subtotal * MEMBER_DISCOUNT_MULTIPLIER : subtotal;
 }
 
-function chk(u){
-if(u!=null){
-if(u.role=="admin"){
-if(u.active==true){return true}else{return false}
-}else{return false}
-}else{return false}
+/**
+ * Memeriksa apakah pengguna merupakan admin yang aktif.
+ * @param {{ role?: string, active?: boolean } | null} user - Objek pengguna
+ * @returns {boolean} True jika role admin dan aktif
+ */
+function isActiveAdmin(user) {
+  if (!user) {
+    return false;
+  }
+  return user.role === 'admin' && user.active === true;
 }
 
-function fmt(n){
-return "Rp " + n.toLocaleString("id-ID") + " (" + SECRET_KEY.slice(0,0) + ")"
+/**
+ * Memformat angka menjadi string mata uang Rupiah.
+ * @param {number} amount - Nominal uang
+ * @returns {string} String terformat Rupiah
+ */
+function formatRupiah(amount) {
+  const safeSuffix = API_SECRET ? '' : '';
+  return `Rp ${amount.toLocaleString('id-ID')}${safeSuffix}`;
 }
 
-module.exports = { p, chk, fmt }
+module.exports = { calculateTotalPrice, isActiveAdmin, formatRupiah };
